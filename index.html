@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27.12 — 15:00</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fg: #e8e8e8;
+    --red: #ff2a2a;
+    --cyan: #19f0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #000;
+    color: var(--fg);
+    font-family: "VT323", "Courier New", monospace;
+    overflow: hidden;
+  }
+
+  /* ENDERMAN BACKGROUND (your own image: put enderman.png next to index.html) */
+  .ender {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: url("enderman.png") center / min(95vh, 95vw) no-repeat;
+    image-rendering: pixelated;
+    opacity: .3;
+    animation: breathe 9s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .22; transform: scale(1); }
+    50%      { opacity: .36; transform: scale(1.03); }
+  }
+
+  /* BINARY BACKGROUND */
+  .binary {
+    position: fixed; inset: -40px; z-index: 0; pointer-events: none;
+    font-size: 18px; line-height: 1.05; letter-spacing: .08em;
+    color: #fff;
+    opacity: .45;
+    word-break: break-all;
+    overflow: hidden;
+    animation: drift 40s linear infinite;
+    -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.35) 0%, #000 70%);
+            mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.35) 0%, #000 70%);
+  }
+  @keyframes drift {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-19px); }
+  }
+
+  /* STATIC NOISE CANVAS */
+  #noise {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    image-rendering: pixelated;
+    opacity: .16;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* SCANLINES */
+  .scanlines {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,.35) 3px,
+      rgba(0,0,0,0) 4px
+    );
+    mix-blend-mode: multiply;
+  }
+
+  /* VIGNETTE */
+  .vignette {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.85) 100%);
+  }
+
+  /* ROLLING TRACKING BAR */
+  .tracking {
+    position: fixed; left: 0; right: 0; height: 90px; z-index: 3; pointer-events: none;
+    background: linear-gradient(to bottom,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,.07) 45%,
+      rgba(255,255,255,.14) 50%,
+      rgba(255,255,255,.07) 55%,
+      rgba(255,255,255,0) 100%);
+    animation: roll 7s linear infinite;
+    filter: blur(1px);
+  }
+  @keyframes roll {
+    from { transform: translateY(-120px); }
+    to   { transform: translateY(110vh); }
+  }
+
+  /* THIN GLITCH TEAR LINES */
+  .tear {
+    position: fixed; left: 0; right: 0; height: 3px; z-index: 3; pointer-events: none;
+    background: rgba(255,255,255,.35);
+    opacity: 0;
+    mix-blend-mode: screen;
+  }
+
+  /* MAIN STAGE */
+  .stage {
+    position: relative; z-index: 2;
+    height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 24px;
+    animation: jitter 3.2s infinite steps(1);
+  }
+  @keyframes jitter {
+    0%, 100% { transform: translate(0,0); }
+    41%  { transform: translate(0,0); }
+    42%  { transform: translate(-3px, 1px) skewX(1deg); }
+    43%  { transform: translate(2px, -1px); }
+    44%  { transform: translate(0,0); }
+    78%  { transform: translate(0,0); }
+    79%  { transform: translate(4px, 0) skewX(-1.5deg); }
+    80%  { transform: translate(-2px, 1px); }
+    81%  { transform: translate(0,0); }
+  }
+
+  .label {
+    font-size: clamp(20px, 3.2vw, 34px);
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: clamp(12px, 3vh, 32px);
+  }
+
+  /* COUNTDOWN with chromatic aberration */
+  .count {
+    display: flex;
+    gap: clamp(8px, 2.4vw, 30px);
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .unit { display: flex; flex-direction: column; align-items: center; min-width: 1.6ch; }
+  .num {
+    position: relative;
+    font-size: clamp(64px, 16vw, 210px);
+    line-height: .9;
+    letter-spacing: .02em;
+    color: var(--fg);
+    text-shadow:
+      -3px 0 rgba(255,42,42,.85),
+       3px 0 rgba(25,240,255,.85),
+       0 0 18px rgba(255,255,255,.35);
+    animation: flick 4.5s infinite steps(1);
+  }
+  .unit small {
+    margin-top: 8px;
+    font-size: clamp(14px, 2vw, 24px);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    opacity: .55;
+  }
+  .sep {
+    font-size: clamp(64px, 16vw, 210px);
+    line-height: .9;
+    opacity: .55;
+    animation: blink 1s steps(1) infinite;
+    text-shadow: -3px 0 rgba(255,42,42,.6), 3px 0 rgba(25,240,255,.6);
+  }
+  @keyframes blink { 50% { opacity: .08; } }
+  @keyframes flick {
+    0%, 100% { opacity: 1; }
+    12% { opacity: .85; }
+    13% { opacity: 1; }
+    57% { opacity: 1; }
+    58% { opacity: .6; transform: translateX(-4px); }
+    59% { opacity: 1; transform: translateX(3px); }
+    60% { transform: translateX(0); }
+  }
+
+  .date {
+    margin-top: clamp(14px, 4vh, 40px);
+    font-size: clamp(20px, 3vw, 30px);
+    letter-spacing: .3em;
+    opacity: .6;
+  }
+
+  /* HUD (VHS on-screen display) */
+  .hud {
+    position: fixed; z-index: 6; pointer-events: none;
+    font-size: clamp(20px, 2.6vw, 30px);
+    letter-spacing: .1em;
+    text-shadow: -2px 0 rgba(255,42,42,.8), 2px 0 rgba(25,240,255,.8);
+  }
+  .tl { top: 22px; left: 26px; display: flex; align-items: center; gap: 10px; }
+  .tr { top: 22px; right: 26px; }
+  .bl { bottom: 22px; left: 26px; }
+  .br { bottom: 22px; right: 26px; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  /* Done state */
+  .done .num, .done .sep { animation: flick .4s infinite steps(1); }
+  .msg {
+    display: none;
+    font-size: clamp(48px, 12vw, 150px);
+    letter-spacing: .12em;
+    text-shadow: -4px 0 rgba(255,42,42,.9), 4px 0 rgba(25,240,255,.9);
+    animation: flick .5s infinite steps(1);
+  }
+  .done .count { display: none; }
+  .done .msg { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage, .num, .tracking { animation: none; }
+    #noise { opacity: .1; }
+  }
+</style>
+</head>
+<body>
+
+<!--
+  you arent supposted to be here, wake up
+-->
+<div class="ender"></div>
+<div class="binary" id="binary" aria-hidden="true"></div>
+<div hidden id="wake">you arent supposted to be here, wake up</div>
+<canvas id="noise"></canvas>
+<div class="tracking"></div>
+<div class="tear" id="tear1"></div>
+<div class="tear" id="tear2"></div>
+
+<main class="stage" id="stage">
+  <div class="label">signal in</div>
+
+  <div class="count" id="count" aria-live="off">
+    <div class="unit"><div class="num" id="d">00</div><small>days</small></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="h">00</div><small>hrs</small></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="m">00</div><small>min</small></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="s">00</div><small>sec</small></div>
+  </div>
+  <div class="msg">IT'S TIME</div>
+
+  <div class="date">27.12.2026 — 15:00</div>
+</main>
+
+<div class="hud tl"><span class="dot"></span><span>REC</span></div>
+<div class="hud tr" id="clock">--:--:--</div>
+<div class="hud bl">PLAY ▶</div>
+<div class="hud br">SP 0:00:00</div>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<script>
+  // ====== CONFIG ======
+  // 27 December 2026, 15:00 in Rome (UTC+1 in winter). Change if needed.
+  const TARGET = new Date("2026-12-27T15:00:00+01:00").getTime();
+
+  // ====== BINARY BACKGROUND ("find the portal") ======
+  (function () {
+    const toBin = s => [...s].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join("");
+    const unit = toBin("find the portal ");
+    const el = document.getElementById("binary");
+    el.textContent = unit.repeat(Math.ceil(30000 / unit.length));
+  })();
+
+  // ====== HIDDEN MESSAGE (for people who open DevTools) ======
+  console.log(
+    "%cyou arent supposted to be here, wake up",
+    "color:#ff2a2a;font-size:22px;font-family:monospace;text-shadow:2px 0 #19f0ff"
+  );
+
+  // ====== COUNTDOWN ======
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+
+  function tick() {
+    const now = Date.now();
+    let diff = TARGET - now;
+
+    $("clock").textContent = new Date().toLocaleTimeString("en-GB");
+
+    if (diff <= 0) {
+      document.body.classList.add("done");
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    $("d").textContent = pad(Math.floor(s / 86400));
+    $("h").textContent = pad(Math.floor((s % 86400) / 3600));
+    $("m").textContent = pad(Math.floor((s % 3600) / 60));
+    $("s").textContent = pad(s % 60);
+  }
+  tick();
+  setInterval(tick, 250);
+
+  // ====== STATIC NOISE ======
+  const canvas = $("noise");
+  const ctx = canvas.getContext("2d");
+  const SCALE = 3; // bigger = chunkier static
+  let w, h, img;
+
+  function resize() {
+    w = Math.ceil(innerWidth / SCALE);
+    h = Math.ceil(innerHeight / SCALE);
+    canvas.width = w;
+    canvas.height = h;
+    img = ctx.createImageData(w, h);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  let last = 0;
+  function noise(t) {
+    if (t - last > 40) { // ~25fps, feels more tape-like
+      last = t;
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    requestAnimationFrame(noise);
+  }
+  requestAnimationFrame(noise);
+
+  // ====== RANDOM TEAR GLITCHES ======
+  function glitch(el) {
+    el.style.top = (Math.random() * 100) + "vh";
+    el.style.height = (1 + Math.random() * 5) + "px";
+    el.style.opacity = ".6";
+    setTimeout(() => (el.style.opacity = "0"), 60 + Math.random() * 120);
+  }
+  setInterval(() => { if (Math.random() > .4) glitch($("tear1")); }, 900);
+  setInterval(() => { if (Math.random() > .6) glitch($("tear2")); }, 1500);
+
+  // Occasional full-screen static burst
+  setInterval(() => {
+    if (Math.random() > .7) {
+      canvas.style.opacity = ".55";
+      setTimeout(() => (canvas.style.opacity = ""), 120 + Math.random() * 150);
+    }
+  }, 2500);
+</script>
+</body>
+</html>
