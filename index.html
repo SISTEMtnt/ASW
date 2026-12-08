@@ -148,7 +148,7 @@
   .unit { display: flex; flex-direction: column; align-items: center; min-width: 1.6ch; }
   .num {
     position: relative;
-    font-size: clamp(64px, 16vw, 210px);
+    font-size: clamp(40px, 11vw, 190px);
     line-height: .9;
     letter-spacing: .02em;
     color: var(--fg);
@@ -166,7 +166,7 @@
     opacity: .55;
   }
   .sep {
-    font-size: clamp(64px, 16vw, 210px);
+    font-size: clamp(40px, 11vw, 190px);
     line-height: .9;
     opacity: .55;
     animation: blink 1s steps(1) infinite;
@@ -188,6 +188,77 @@
     font-size: clamp(20px, 3vw, 30px);
     letter-spacing: .3em;
     opacity: .6;
+  }
+
+  /* STORY FRAGMENTS (released one by one, each in its own spot) */
+  #frags { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  .frag {
+    position: absolute;
+    max-width: 26vw;
+    font-size: clamp(18px, 1.7vw, 26px);
+    line-height: 1.05;
+    letter-spacing: .06em;
+    color: #ddd;
+    text-shadow: -2px 0 rgba(255,42,42,.7), 2px 0 rgba(25,240,255,.7);
+    text-align: left;
+  }
+  .frag .tag {
+    display: block;
+    font-size: .68em;
+    letter-spacing: .3em;
+    color: var(--red);
+    opacity: .85;
+    margin-bottom: 4px;
+  }
+  .frag .txt { display: block; opacity: .92; }
+  .frag:not(.locked) .txt { animation: fragFlick 6s infinite steps(1); }
+  .frag.locked { opacity: .3; color: #8a8a8a; }
+  .frag.locked .txt { letter-spacing: .12em; }
+  .frag.reveal { animation: fragIn 1.4s steps(14) 1; }
+  @keyframes fragIn {
+    0%   { opacity: 0;  transform: translateX(-8px) skewX(10deg); filter: blur(3px); }
+    18%  { opacity: 1; }
+    28%  { opacity: .15; transform: translateX(6px); }
+    44%  { opacity: 1;  transform: translateX(-3px) skewX(-6deg); }
+    60%  { opacity: .4; }
+    100% { opacity: 1;  transform: none; filter: none; }
+  }
+  @keyframes fragFlick {
+    0%, 100% { opacity: .92; }
+    31%  { opacity: .92; }
+    32%  { opacity: .45; transform: translateX(-3px); }
+    33%  { opacity: .92; transform: translateX(2px); }
+    34%  { transform: none; }
+    72%  { opacity: .92; }
+    73%  { opacity: .2; }
+    74%  { opacity: .92; }
+  }
+
+  /* desktop spots: top band, bottom band, finale at the bottom centre */
+  .p1 { left: 5vw;  top: 9vh; }
+  .p2 { right: 5vw; top: 13vh; text-align: right; }
+  .p3 { left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 28vw;
+        top: 19vh; text-align: center; }
+  .p4 { left: 5vw;  bottom: 17vh; }
+  .p5 { right: 5vw; bottom: 25vh; text-align: right; }
+  .p6 { right: 5vw; bottom: 9vh;  text-align: right; }
+  .p7 { left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 36vw;
+        bottom: 5vh; text-align: center; font-size: clamp(20px, 2.1vw, 30px); }
+
+  /* phones: first three fragments stack from the top, the rest from the bottom */
+  @media (max-width: 700px) {
+    #frags { display: flex; flex-direction: column; padding: 58px 18px 52px; gap: 6px; }
+    .num, .sep { font-size: 9vw; }
+    .count { gap: 6px; }
+    .frag { position: static; left: auto; right: auto; top: auto; bottom: auto;
+            margin: 0; width: auto; max-width: 84vw; font-size: 14px; line-height: 1; }
+    .p1, .p3, .p5 { align-self: flex-start; text-align: left; }
+    .p2, .p4, .p6 { align-self: flex-end; text-align: right; }
+    .p4 { margin-top: auto; }
+    .p7 { align-self: center; text-align: center; max-width: 90vw; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frag, .frag .txt { animation: none !important; }
   }
 
   /* HUD (VHS on-screen display) */
@@ -256,6 +327,8 @@
   <div class="date">27.12.2026 — 15:00</div>
 </main>
 
+<div id="frags" aria-live="off"></div>
+
 <div class="hud tl"><span class="dot"></span><span>REC</span></div>
 <div class="hud tr" id="clock">--:--:--</div>
 <div class="hud bl">PLAY ▶</div>
@@ -305,6 +378,55 @@
   }
   tick();
   setInterval(tick, 250);
+
+  // ====== STORY FRAGMENTS ======
+  // Each fragment appears at its own date/time (Rome time, +01:00 in winter).
+  // Edit the "at" values to change when each one is released.
+  const FRAGS = [
+    { at: "2026-12-08T00:00:00+01:00", label: "08.12", t: "In the biggest social experiment in Minecraft history," },
+    { at: "2026-12-11T15:00:00+01:00", label: "11.12", t: "I scattered 1,000 people across two massive islands" },
+    { at: "2026-12-14T15:00:00+01:00", label: "14.12", t: "to simulate a realistic civilization." },
+    { at: "2026-12-17T15:00:00+01:00", label: "17.12", t: "The players were given no help or guidance." },
+    { at: "2026-12-20T15:00:00+01:00", label: "20.12", t: "And just like in real life, if you die, you remain dead forever." },
+    { at: "2026-12-24T15:00:00+01:00", label: "24.12", t: "Now, each player has the freedom to do whatever they want." },
+    { at: "2026-12-27T15:00:00+01:00", label: "27.12", t: "Farm for food, become a dictator, and build a society, at least as best as they can." }
+  ];
+
+  // Testing helpers:  ?preview  shows everything,  ?now=2026-12-20T15:00  pretends it is that time.
+  const qp = new URLSearchParams(location.search);
+  const OFFSET = qp.get("now") ? new Date(qp.get("now")).getTime() - Date.now() : 0;
+  const showAll = qp.has("preview");
+
+  const fragLayer = $("frags");
+  const fragEls = FRAGS.map((f, i) => {
+    const el = document.createElement("div");
+    el.className = "frag locked p" + (i + 1);
+    const tag = document.createElement("span"); tag.className = "tag";
+    const txt = document.createElement("span"); txt.className = "txt";
+    el.append(tag, txt);
+    fragLayer.appendChild(el);
+    return { el, tag, txt, f, n: pad(i + 1) + "/" + pad(FRAGS.length), open: false };
+  });
+
+  function updateFrags() {
+    const now = Date.now() + OFFSET;
+    fragEls.forEach(o => {
+      const released = showAll || now >= new Date(o.f.at).getTime();
+      if (released && !o.open) {
+        o.open = true;
+        o.el.classList.remove("locked");
+        o.tag.textContent = "LOG " + o.n;
+        o.txt.textContent = o.f.t;
+        o.el.classList.add("reveal");
+        setTimeout(() => o.el.classList.remove("reveal"), 1500);
+      } else if (!released && !o.txt.textContent) {
+        o.tag.textContent = o.n + " · " + o.f.label;
+        o.txt.textContent = "▒".repeat(Math.max(6, Math.min(18, Math.round(o.f.t.length / 3))));
+      }
+    });
+  }
+  updateFrags();
+  setInterval(updateFrags, 1000);
 
   // ====== STATIC NOISE ======
   const canvas = $("noise");
