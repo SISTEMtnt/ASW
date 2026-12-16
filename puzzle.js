@@ -3,21 +3,29 @@ const FIRST = {"p":"Njc3NTcyMjA2YTYyNjU3MTIwNzY2NjIwNjk2Mjc2NzE=","h":"three coa
 const BOXES = [["Ih3GAFK8xTS162APBsOOPg==","lJ0zLPNp1k96jCof","ZDXlIk96+J3JumSgtLVtGc+8zPEvsNV3k2B9EW8ZA9L8+ySnRY7fEOgpoItEmr2Xw0OxvATwLiCr2LiwWzgX5DcekI2lvwIdsHURoG2Wz3ize+iDPbL0hvmCOv2MPcm1Msp47ueNSDslU0KZspoXfemPbwqsBhWikdRibaA9"],["KQpJWIJMjzrcnCtMMH096w==","dALWdoN0GDuCmK7z","lra+9FCIRVEQlhpXTQDuoI2RJqgBQSgaEw+VdLnNw/kJONtoaobh/IlX07G6E8j63XTw/V2INQJwQX0raOgXaxnvIu1ms6afJcN4pAY426cjV+ElmwVq90Jv4RRZeiX8DOOKSZV906MOX97oDS12pfaNZUwoEilpZFuFM4pl+bJ03kG06g=="],["yXGRehZMLKEH7+ppS8+7Gw==","YIyS3d5UPCKcVoPw","eIdyfrl4iS1BLPtS+42D5HNxMz7ul/fu9ExFoFnMa45plKlQ1k4MfL6yTI6LqZARggrpDOl2536UxsrT12dlsoGJ8QRMmr6nEHMtNNPf5WHm8UqsEP9iTU0m0kzuSFk8qfCxksrQVdzVyBSo+Wm4xCQZzi51SrmnD/tpWc8qWuamnZknNACXx2oczilz9GFu/Tgy3MyU2b7+4bEd7kRfGQ3W2x9Nt2XddTsFDmvllQ7p925J73Y4HEgS67ERkJ3gLMNRtdmgSVlcXgc4BrOWTibWNVNi2IY4x7Fy5pgfYiSsWdx6nNRK4riOAGJKAYprKxJ00JVGcdqTwg0flCDyc0yuBdlwYl3HYGq3Z6NSbbKHO7p4l7s2HZgZh9bnuGvGBHN56YM2RknuYzOql1Fkz/IFHJKvDrEABo7bmRG0pQ=="],["A+zuPTdIMtZjlrbrfBR8gQ==","sjNWFImPqMH+R9cH","nI0Te4/Vr1Q+hsadEciP5LrgmebpP9O3gQ0="]];
 const css = document.createElement('style');
 css.textContent = `
-#kb{position:fixed;z-index:7;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap}
-#kb,#kx,#kt input{font:inherit;font-family:VT323,monospace;background:#0a0612;color:#b996ee;border:1px solid #5b4485;cursor:pointer}
-#kb{font-size:22px;padding:4px 14px}
-#kt{position:fixed;inset:0;z-index:20;background:rgba(5,2,10,.97);color:#d9ccf5;font:clamp(18px,2.4vw,24px)/1.35 VT323,monospace;overflow:auto;padding:24px;text-shadow:0 0 8px #9b6fe0}
+#kb,#kt{font-family:"VT323","Courier New",monospace;color:#e8e8e8;letter-spacing:.1em;text-shadow:-2px 0 rgba(255,42,42,.8),2px 0 rgba(25,240,255,.8)}
+#kb,#kx{background:#000;border:1px solid rgba(232,232,232,.5);cursor:pointer;text-transform:uppercase}
+#kb{position:fixed;z-index:7;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:22px;padding:4px 16px}
+#kb:hover,#kx:hover,#kb:focus-visible,#kx:focus-visible{background:#e8e8e8;color:#000}
+#kt{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.93);font-size:clamp(18px,2.4vw,26px);line-height:1.3;overflow:auto;padding:24px}
 #kt[hidden]{display:none}
-#kt .in{max-width:680px;margin:auto}
-#kt .win{border:1px solid #5b4485;margin:18px 0}
-#kt .bar{border-bottom:1px solid #5b4485;padding:4px 14px;color:#a98ad8}
-#kt pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;user-select:all}
-#kt form{display:flex;gap:8px;align-items:center}
-#kt input{flex:1;min-width:0;padding:6px 10px;cursor:text}
-#kx{float:right;padding:2px 10px}
-#km{min-height:1.4em;margin-top:10px;color:#ff5fae}
-#kt .dim{color:#7e67a8}
-@media(max-width:700px){#kb{top:58px;font-size:18px}}`;
+#kt::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 45%,rgba(0,0,0,.85)),repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.45) 3px,transparent 4px)}
+#kt::after{content:"";position:fixed;left:0;right:0;top:0;height:90px;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.1),transparent);animation:kroll 7s linear infinite}
+@keyframes kroll{from{transform:translateY(-120px)}to{transform:translateY(110vh)}}
+@keyframes kflick{0%,100%{transform:none;opacity:1}58%{transform:translateX(-4px);opacity:.6}59%{transform:translateX(3px);opacity:1}60%{transform:none}}
+#kt .in{position:relative;max-width:720px;margin:auto}
+#kt .win{border:1px solid rgba(232,232,232,.4);margin:20px 0}
+#kt .bar{border-bottom:1px solid rgba(232,232,232,.4);padding:4px 14px;color:#ff2a2a;letter-spacing:.3em;text-transform:uppercase}
+#kt pre{font:inherit;font-size:1.15em;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;user-select:all;animation:kflick 4.5s infinite steps(1)}
+#kt form{display:flex;gap:10px;align-items:center}
+#kt input{flex:1;min-width:0;font:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit;background:transparent;border:0;border-bottom:2px solid #e8e8e8;padding:4px 0;caret-color:#ff2a2a;outline:none}
+#kt input:focus{border-color:#19f0ff}
+#kx{float:right;font:inherit;color:inherit;text-shadow:inherit;padding:2px 12px}
+#kx:hover{color:#000}
+#km{min-height:1.4em;margin-top:12px;color:#ff2a2a}
+#kt .dim{opacity:.6}
+@media(max-width:700px){#kb{top:58px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#kt pre,#kt::after{animation:none}}`;
 document.head.append(css);
 document.body.insertAdjacentHTML('beforeend', `
 <button id="kb" type="button">[ enter key ]</button>
