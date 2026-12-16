@@ -247,7 +247,7 @@
 
   /* phones: first three fragments stack from the top, the rest from the bottom */
   @media (max-width: 700px) {
-    #frags { display: flex; flex-direction: column; padding: 58px 18px 52px; gap: 6px; }
+    #frags { display: flex; flex-direction: column; padding: 100px 18px 52px; gap: 6px; }
     .num, .sep { font-size: 9vw; }
     .count { gap: 6px; }
     .frag { position: static; left: auto; right: auto; top: auto; bottom: auto;
@@ -340,7 +340,7 @@
 <script>
   // ====== CONFIG ======
   // 27 December 2026, 15:00 in Rome (UTC+1 in winter). Change if needed.
-  const TARGET = new Date("2026-12-23T15:00:00+01:00").getTime();
+  const TARGET = new Date("2026-12-27T15:00:00+01:00").getTime();
 
   // ====== BINARY BACKGROUND ("find the portal") ======
   (function () {
@@ -478,5 +478,6 @@
     }
   }, 2500);
 </script>
+<script src="puzzle.js"></script>
 </body>
 </html>
